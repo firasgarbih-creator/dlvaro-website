@@ -1,5 +1,6 @@
 const copy = {
   en: {
+    homeDialMode: "Dial lighting", homeModeDay: "Day", homeModeNight: "Night",
     homeEdition: "Limited edition of 50 individually numbered pieces", homePreorder: "Pre-orders are now open.", homeShipping: "Shipping begins", homeWatchCta: "Pre-order with PayPal", homeContactStatus: "DV-01 · Pre-orders open", homeDesignKicker: "THE DIAL / 01", homeDesignTitle: "A dial with two lives.", homeDesignCopy: "Raised triangles catch the light by day. After dark, the hands, hour markers and signature details glow.", homeDay: "01 / In daylight", homeNight: "02 / After dark", homeDesignCta: "Explore the dial and specifications", homeWarranty: "Five-year manufacturer’s warranty", homeDelivery: "Free worldwide shipping", homeWarrantyHeading: "Warranty & delivery",
     splashSkip: "Skip intro", splashLine: "The watch is the canvas. Time is the medium.",
     skip: "Skip to content", navLabel: "Primary navigation", navCollection: "Collection", navGallery: "Details", navIdentity: "Identity", navContact: "Contact", navInquire: "Inquire", editionPanelLabel: "Limited edition, 50 numbered pieces", technicalHighlights: "DV-01 technical highlights",
@@ -11,6 +12,7 @@ const copy = {
     contactKicker: "Begin a conversation", contactStatus: "DV-01 Limited Edition · Coming soon", contactTitle: "An idea worth<br><em>inquiring about.</em>", emailCta: "Inquire by email", whatsappCta: "Continue on WhatsApp", footerLine: "The watch is the canvas. Time is the medium.", metaDescription: "DLVARO is an independent microbrand devoted to creative watch design. Discover the DV-01 Limited Edition, coming soon.", watchMetaDescription: "Discover the DLVARO DV-01 Limited Edition: Swiss movement, sapphire crystal, 100ATM water resistance, 50 numbered pieces. Coming soon."
   },
   ar: {
+    homeDialMode: "إضاءة الميناء", homeModeDay: "نهار", homeModeNight: "ليل",
     homeEdition: "إصدار محدود من ٥٠ قطعة مرقّمة", homePreorder: "الطلب المسبق متاح الآن.", homeShipping: "يبدأ الشحن في", homeWatchCta: "اطلب مسبقًا عبر PayPal", homeContactStatus: "DV-01 · الطلب المسبق متاح", homeDesignKicker: "الميناء / ٠١", homeDesignTitle: "وجهٌ للضوء وآخر للعتمة.", homeDesignCopy: "تلتقط المثلثات البارزة الضوء نهارًا. وفي العتمة، تتوهّج العقارب ومؤشرات الساعات والتفاصيل المميّزة للميناء.", homeDay: "٠١ / في ضوء النهار", homeNight: "٠٢ / في العتمة", homeDesignCta: "اكتشف الميناء والمواصفات", homeWarranty: "ضمان المصنّع لمدة خمس سنوات", homeDelivery: "شحن مجاني لجميع الدول", homeWarrantyHeading: "الضمان والشحن",
     splashSkip: "تخطي المقدمة", splashLine: "الساعة هي اللوحة. والوقت هو الوسيط.",
     skip: "انتقل إلى المحتوى", navLabel: "التنقل الرئيسي", navCollection: "المجموعة", navGallery: "التفاصيل", navIdentity: "الهوية", navContact: "تواصلوا معنا", navInquire: "استفسار", editionPanelLabel: "إصدار محدود من ٥٠ قطعة مرقّمة", technicalHighlights: "أبرز مواصفات DV-01",
@@ -285,4 +287,32 @@ document.querySelectorAll("[data-strap-colour]").forEach((button) => {
     url.searchParams.set("colour", selectedStrap);
     history.replaceState({}, "", url);
   });
+});
+
+/* Homepage only: preserve both existing images if JavaScript is unavailable. */
+document.querySelectorAll("[data-home-dial]").forEach((section) => {
+  const controls = section.querySelector(".home-dial-modes");
+  const buttons = [...section.querySelectorAll("[data-dial-choice]")];
+  const frames = [...section.querySelectorAll("[data-dial-frame]")];
+  if (!controls || buttons.length !== 2 || frames.length !== 2) return;
+  const activate = (next) => {
+    if (!frames.some((frame) => frame.dataset.dialFrame === next) || section.dataset.dialMode === next) return;
+    section.dataset.dialMode = next;
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.dialChoice === next)));
+    frames.forEach((frame) => { frame.hidden = frame.dataset.dialFrame !== next; });
+  };
+  activate("day");
+  controls.hidden = false;
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => activate(button.dataset.dialChoice));
+  });
+  const nightImage = section.querySelector('[data-dial-frame="night"] img');
+  if (nightImage && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      nightImage.loading = "eager";
+      observer.disconnect();
+    }, { rootMargin: "200px" });
+    observer.observe(section);
+  }
 });
