@@ -1,0 +1,59 @@
+/* DLVARO: homepage product presentation. Other pages use the existing theme. */
+body[data-page="home"] .hero {
+  grid-template-areas: "intro product" "order product";
+  align-items: stretch;
+  column-gap: clamp(30px, 6vw, 96px);
+  row-gap: clamp(18px, 3vw, 32px);
+}
+body[data-page="home"] .hero-copy { grid-area: intro; align-self: end; }
+body[data-page="home"] .hero-product { grid-area: product; align-self: center; width: min(100%, 590px); }
+.home-preorder, .home-dial-copy .section-kicker { color: var(--orange-light); }
+.hero-buy { grid-area: order; min-width: 0; align-self: start; }
+.home-preorder { font-size: 14px; font-weight: 600; line-height: 1.55; }
+.hero-buy .launch-details { margin-block: 10px 18px; }
+.hero-buy .home-preorder-button {
+  min-height: 48px; background: var(--orange-light);
+  border-color: var(--orange-light); color: var(--ink); font-weight: 700;
+}
+.hero-buy .home-preorder-button:hover { background: var(--text-warm); border-color: var(--text-warm); color: var(--ink); }
+.hero-buy .home-preorder-button .direction-arrow { color: currentColor; }
+.home-preorder-button:focus-visible, .home-dial a:focus-visible, .home-reassurance a:focus-visible {
+  outline: 2px solid var(--orange-light); outline-offset: 5px;
+}
+.home-reassurance {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 8px clamp(24px, 6vw, 90px);
+  padding: 10px var(--page-pad); color: var(--text-warm); background: var(--ink);
+  font-size: 13px; border-block: 1px solid var(--rule-dark);
+}
+.home-reassurance > * { display: inline-flex; align-items: center; min-height: 44px; }
+.home-reassurance a { text-decoration: underline; text-underline-offset: 4px; }
+.home-dial {
+  display: grid; align-items: center; grid-template-columns: minmax(0, 1.05fr) repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 44px); background: #121414; color: var(--text-warm);
+}
+.home-dial-copy h2 { font: 400 clamp(37px, 4.7vw, 76px)/1 var(--serif); margin-block: 15px; text-wrap: balance; }
+.home-dial-copy > p:not(.section-kicker) { font-size: clamp(14px, 1.25vw, 17px); line-height: 1.8; color: var(--text-warm-soft); }
+.home-dial-copy .text-link { margin-block-start: 15px; min-height: 44px; }
+.home-dial-photo { margin: 0; min-width: 0; }
+.home-dial-photo img { width: 100%; height: auto; display: block; background: var(--ink); border: 1px solid var(--rule-dark); }
+.home-dial-photo figcaption { margin-top: 10px; color: var(--text-warm-soft); font-size: 13px; }
+html[dir="rtl"] .home-dial-copy h2 { font-family: var(--arabic-serif); line-height: 1.25; }
+@media (max-width: 1050px) {
+  .home-dial { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-dial-copy { grid-column: 1 / -1; max-width: 580px; }
+}
+@media (max-width: 820px) {
+  body[data-page="home"] .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "product" "order"; }
+  body[data-page="home"] .hero-product { width: min(100%, 420px); margin: 0; justify-self: center; }
+  body[data-page="home"] .hero-image-frame { max-height: min(55svh, 520px); }
+  body[data-page="home"] .hero-bottom { display: none; }
+}
+@media (max-width: 620px) {
+  body[data-page="home"] .hero { row-gap: 16px; padding-bottom: 32px; }
+  body[data-page="home"] .hero-index { display: none; }
+  .hero-buy .hero-product-actions { flex-direction: column; align-items: stretch; gap: 6px; }
+  .hero-buy .home-preorder-button { justify-content: space-between; }
+  .hero-buy .hero-product-actions .text-link { min-height: 44px; }
+  .home-dial { grid-template-columns: minmax(0, 1fr); }
+  .home-reassurance { justify-content: flex-start; padding-block: 5px; gap: 0 24px; }
+}
