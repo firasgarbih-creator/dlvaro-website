@@ -51,3 +51,6 @@
 .edition-selection { color: var(--orange-light); }
 
 @media(max-width:760px){.edition-grid{grid-template-columns:repeat(5,minmax(0,1fr));}.edition-number small{font-size:11px;}}
+
+
+@media(max-width:760px){.edition-number small{font-size:12px;}.checkout-terms{font-size:14px;line-height:1.85;}}

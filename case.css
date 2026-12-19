@@ -55,3 +55,7 @@ html[dir="rtl"] .case-intro h1 { text-align: right; font-family: var(--arabic-sa
  .case-enlarge { bottom: 10px; inset-inline-end: 10px; }
 }
 @media(prefers-reduced-motion:reduce) { .case-stage.is-changing > img { animation: none; } .case-thumb, .case-thumb img { transition: none; } }
+
+
+.case-thumb { padding:0; cursor:pointer; font:inherit; color:var(--text-warm); min-width:44px; min-height:44px; }
+.case-thumb > span { font-size:12px; }

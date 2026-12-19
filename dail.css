@@ -6,9 +6,9 @@
 .dial-page h2 { font-weight:400; font-size:clamp(26px,3vw,42px); line-height:1.5; text-wrap:balance; }
 .dial-page p:not(.section-kicker):not(.dial-note) { color:var(--text-warm-soft); font-size:16px; line-height:1.95; }
 .dial-lead { margin-block:20px 28px; max-width:48ch; }
-.dial-image-link { position:relative; display:block; overflow:hidden; background:#000; border:1px solid var(--rule-dark); cursor:zoom-in; }
+.dial-image-link { position:relative; display:block; overflow:hidden; background:#000; border:1px solid var(--rule-dark); cursor:default; }
 .dial-image-link img { width:100%; height:auto; transition:transform .6s ease; }
-.dial-image-link:hover img { transform:scale(1.015); }
+
 .dial-enlarge { position:absolute; bottom:16px; inset-inline-end:16px; display:grid; place-items:center; width:38px; height:38px; background:rgba(8,10,10,.85); color:var(--text-warm); border:1px solid rgba(230,210,180,.35); font-size:24px; }
 .dial-page figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 18px; margin-top:14px; color:var(--text-warm-soft); font-size:12px; line-height:1.8; }
 .dial-geometry { display:grid; grid-template-columns:.85fr 1.15fr; gap:clamp(32px,5vw,88px); padding-block:32px 48px; border-bottom:1px solid var(--rule-dark); }
@@ -65,3 +65,4 @@ html[dir="rtl"] .dial-lightbox .direction-arrow { transform:rotate(180deg); }
 /* Equal square presentation for the three dial illustrations; keep labels intact. */
 .dial-hero-figure .dial-image-link,.dial-night .dial-image-link,.dial-anatomy-figure .dial-image-link { aspect-ratio:1; }
 .dial-hero-figure .dial-image-link img,.dial-night .dial-image-link img,.dial-anatomy-figure .dial-image-link img { display:block; width:100%; height:100%; object-fit:contain; }
+

@@ -3,6 +3,7 @@
  const API='https://ggpgvktcazqovbafadzn.supabase.co/functions/v1/numbered-checkout';
  let pieces=Array.from({length:50},(_,i)=>({number:i+1,status:i<10||i===24?'sold':'unknown'}));
  let selected=Number(new URLSearchParams(location.search).get('number'))||null;
+ let refreshing=false,checked=false;
  let client,ready=false,busy=false,lastMessage='',mounted,needsSignIn=false,resolvingPayment=false;
  const t=(en,ar)=>document.documentElement.lang==='ar'?ar:en;
  const label=n=>String(n).padStart(2,'0');
@@ -12,14 +13,14 @@
  function markup(){return '<section class="edition-picker" aria-labelledby="edition-title"><h3 id="edition-title">'+t('Choose your edition number','اختاروا رقم إصداركم')+'</h3><p>'+t('Each number belongs to one watch.','كل رقم يخص ساعة واحدة فقط.')+'</p><div class="edition-legend"><span>'+t('Available','متاح')+'</span><span class="sold">'+t('Sold','مباع')+'</span><span class="reserved">'+t('Reserved','محجوز مؤقتًا')+'</span></div><div class="edition-grid" role="group" aria-labelledby="edition-title"></div><p class="edition-selection" aria-live="polite"></p><p class="edition-message" role="status"></p><button type="button" class="edition-signin" hidden>'+t('Sign in to view your order','تسجيل الدخول لعرض طلبكم')+'</button><button type="button" class="edition-refresh">'+t('Refresh availability','تحديث التوفر')+'</button></section>';}
  function paint(){
   const root=document.querySelector('.edition-picker');if(!root)return;
-  if(selected&&!pieces.some(p=>p.number===selected&&chooseable(p)))selected=null;
+  if(ready&&selected&&!pieces.some(p=>p.number===selected&&chooseable(p)))selected=null;
   root.querySelector('.edition-grid').innerHTML=pieces.map(p=>{
-   const state=p.status==='sold'?t('Sold','مباع'):p.status==='reserved'?t('Reserved','محجوز مؤقتًا'):p.status==='unknown'?t('Checking','جارٍ التحقق'):t('Available','متاح');
+   const state=p.status==='sold'?t('Sold','مباع'):p.status==='reserved'?t('Reserved','محجوز مؤقتًا'):p.status==='unknown'?(checked?t('Unavailable','غير متاح'):t('Checking','جارٍ التحقق')):t('Available','متاح');
    return '<button type="button" data-edition="'+p.number+'" class="edition-number '+p.status+'" aria-pressed="'+(p.number===selected)+'" aria-label="'+label(p.number)+' — '+state+'" '+(!ready||busy||resolvingPayment||!chooseable(p)?'disabled':'')+'><bdi>'+label(p.number)+'</bdi><small>'+state+'</small></button>';
   }).join('');
   root.querySelector('.edition-selection').textContent=selected?t('Your number: ','رقمكم المختار: ')+label(selected)+'/50':t('Select an available number to continue.','اختاروا رقمًا متاحًا للمتابعة.');
   root.querySelector('.edition-message').textContent=lastMessage||t('Sign in before payment. Your number is held for 15 minutes while you complete checkout.','سجّلوا الدخول قبل الدفع. يُحجز رقمكم لمدة ١٥ دقيقة أثناء إتمام الطلب.');
-  root.querySelector('.edition-refresh').disabled=busy;
+  root.querySelector('.edition-refresh').disabled=busy||refreshing;
   root.querySelector('.edition-signin').hidden=!needsSignIn;
   root.querySelectorAll('[data-edition]').forEach(button=>button.addEventListener('click',()=>{
    selected=Number(button.dataset.edition);const url=new URL(location.href);url.searchParams.set('number',selected);history.replaceState({},'',url);paint();root.querySelector('[data-edition="'+selected+'"]')?.focus();
@@ -30,15 +31,29 @@
   mounted=document.querySelector('.edition-picker');if(!mounted)return;
   mounted.querySelector('.edition-refresh').addEventListener('click',()=>new URLSearchParams(location.search).has('payment')?handleReturn():refresh());mounted.querySelector('.edition-signin').addEventListener('click',signIn);paint();
  }
+ async function connect(){
+  if(client)return;
+  const response=await fetch('data/account-config.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('configuration_unavailable');
+  const config=await response.json();
+  if(!config.enabled||!window.supabase)throw Error('configuration_unavailable');
+  client=window.supabase.createClient(config.supabaseUrl,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ }
  async function refresh(){
+  if(refreshing)return;
+  refreshing=true;paint();
   try{
-   if (!client) throw Error();
-   const result=await client.rpc('dv01_availability');if(result.error)throw Error();
-   const data={pieces:result.data};
-   if(!Array.isArray(data.pieces)||data.pieces.length!==50||data.pieces.some((p,i)=>p.number!==i+1||!['available','sold','reserved'].includes(p.status)))throw Error();
-   pieces=data.pieces;ready=true;lastMessage='';
-  }catch(_){ready=false;lastMessage=t('Availability could not be checked. Please refresh before continuing.','تعذّر التحقق من التوفر. يرجى التحديث قبل المتابعة.');}
-  paint();
+   await connect();
+   const result=await client.rpc('dv01_availability').abortSignal(AbortSignal.timeout(12000));
+   if(result.error||!Array.isArray(result.data))throw Error('availability_unavailable');
+   const rows=[...result.data].sort((a,b)=>a.number-b.number);
+   if(rows.length!==50||rows.some((p,i)=>p.number!==i+1||!['available','sold','reserved'].includes(p.status)))throw Error('invalid_availability');
+   pieces=rows;ready=true;lastMessage='';
+  }catch(_){
+   ready=false;
+   pieces=pieces.map(p=>({number:p.number,status:p.status==='sold'?'sold':'unknown'}));
+   lastMessage=t('Availability is temporarily unavailable. Please retry, or contact customer service. Payment stays disabled until availability is confirmed.','التوفر غير متاح مؤقتًا. أعيدوا المحاولة أو تواصلوا مع خدمة العملاء. يبقى الدفع معطّلًا حتى تأكيد التوفر.');
+  }finally{checked=true;refreshing=false;paint();}
  }
  async function call(action,body){
   if(!client)throw Error('authentication_required');
@@ -78,10 +93,6 @@
   const resultMessage=lastMessage;await refresh();lastMessage=resultMessage;paint();
  }
  async function init(){
-  try{
-   const response=await fetch('data/account-config.json',{cache:'no-store'});const config=await response.json();
-   client=window.supabase.createClient(config.supabaseUrl,config.publishableKey,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-  }catch(_){}
   await refresh();await handleReturn();
  }
  window.DLVAROEdition={markup,mount,start,canPay:()=>ready&&!busy&&!resolvingPayment&&!!selected&&pieces.some(p=>p.number===selected&&chooseable(p))};
@@ -89,3 +100,4 @@
   init();setInterval(()=>{if(!document.hidden&&!busy&&!document.activeElement?.closest('.edition-picker')&&!new URLSearchParams(location.search).has('payment'))refresh();},30000);
  }
 })();
+
